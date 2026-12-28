@@ -1,0 +1,12 @@
+# Compiled binary
+/rift
+
+# Local VM images, kernels, runtime secrets, and logs
+/vm/
+*.qcow2
+*.img
+*.iso
+*.cpio.gz
+*.env
+*.pid
+*.log

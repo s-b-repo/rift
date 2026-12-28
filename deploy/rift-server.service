@@ -1,0 +1,58 @@
+[Unit]
+Description=RIFT Layer-3 Raw IP Proxy Server (IP Protocol 253)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/rift/server.env
+ExecStart=/usr/local/bin/rift server \
+  --bind 0.0.0.0 \
+  --proto 253 \
+  --block-private=true \
+  --max-sessions=128 \
+  --max-streams=128 \
+  --session-timeout=60s \
+  --dial-timeout=10s
+Restart=on-failure
+RestartSec=3s
+
+# Least privilege: run as unprivileged ephemeral user with ONLY CAP_NET_RAW
+DynamicUser=yes
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+NoNewPrivileges=yes
+
+# Filesystem & device sandboxing
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+
+# Syscall & network family restrictions
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+# Resource limits
+MemoryMax=256M
+TasksMax=512
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
